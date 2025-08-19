@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual environments
+env/
+venv/
+
+# Environment & secret files
+*.env
+secrets.json
+
+# Data, logs
+*.db
+*.log
+*.pkl
+
+# OS/system
+.DS_Store
+Thumbs.db
