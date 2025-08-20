@@ -1,5 +1,7 @@
-# Usage Guide
 
+# Python Usage Guide
+# Python Usage Guide
+# Python Backend Usage Guide
 - Enter your prompt and optional system instruction.
 - Toggle which providers you want to query.
 - Select the model per provider using the dropdown on each panel.

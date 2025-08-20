@@ -29,6 +29,32 @@ export async function aggregate(req: AggregateRequestBody, keys: Keys): Promise<
   return resp.json();
 }
 
+// Helper to call aggregate for a single provider.
+// It reuses your /api/aggregate endpoint with one prompt entry.
+export async function aggregateSingle(
+  prompt: { provider: 'openai' | 'anthropic' | 'gemini'; model: string },
+  input: { prompt: string; system?: string; temperature?: number; maxTokens?: number; topP?: number; topK?: number },
+  keys: Keys
+): Promise<ProviderResult> {
+  // Ensure Gemini empty key "" is sent (for env injection), even if undefined
+  const headers: Record<string, string> = { 'content-type': 'application/json' };
+  if (keys.openai) headers['x-openai-key'] = keys.openai;
+  if (keys.anthropic) headers['x-anthropic-key'] = keys.anthropic;
+  // Important: send empty string "" if not provided
+  headers['x-gemini-key'] = keys.gemini !== undefined ? keys.gemini! : '';
+
+  const resp = await fetch(`${API_BASE}/api/aggregate`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      prompts: [prompt],
+      input,
+    } satisfies AggregateRequestBody),
+  });
+  if (!resp.ok) throw new Error(await resp.text());
+  const json = (await resp.json()) as { results: ProviderResult[] };
+  return json.results[0];
+}
 export function saveKeysLocal(keys: Keys) {
   localStorage.setItem('llm_keys', JSON.stringify(keys));
 }
@@ -53,3 +79,4 @@ export function saveSession(session: SessionRecord) {
 export function getSessions(): SessionRecord[] {
   try { return JSON.parse(localStorage.getItem('sessions') || '[]'); } catch { return []; }
 }
+
